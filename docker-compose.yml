@@ -1,0 +1,56 @@
+# Docker Compose: 一键启动所有依赖服务
+#
+# 使用方式:
+#   docker compose up -d          # 启动 Qdrant + Neo4j
+#   docker compose up              # 启动全部 (含 App)
+#   docker compose down            # 停止所有服务
+#
+# 仅启动数据库 (开发模式，App 本地运行):
+#   docker compose up qdrant neo4j -d
+
+services:
+  # ---- Qdrant 向量数据库 ----
+  qdrant:
+    image: qdrant/qdrant:v1.11.0
+    ports:
+      - "6333:6333"   # REST API
+      - "6334:6334"   # gRPC
+    volumes:
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  # ---- Neo4j 图数据库 ----
+  neo4j:
+    image: neo4j:5-community
+    ports:
+      - "7474:7474"   # Web UI (http://localhost:7474)
+      - "7687:7687"   # Bolt 协议
+    volumes:
+      - neo4j_data:/data
+    environment:
+      - NEO4J_AUTH=neo4j/password123
+      - NEO4J_PLUGINS=["graph-data-science"]
+    restart: unless-stopped
+
+  # ---- 应用服务 (可选，也可本地运行) ----
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - QDRANT_URL=http://qdrant:6333
+      - NEO4J_URI=bolt://neo4j:7687
+    depends_on:
+      - qdrant
+      - neo4j
+    volumes:
+      - ./data:/app/data
+      - model_cache:/root/.cache
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:
+  neo4j_data:
+  model_cache:

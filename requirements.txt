@@ -1,0 +1,42 @@
+# Core
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
+
+# LLM
+langchain
+langchain-openai
+langchain-core
+langgraph
+
+# Vector DB
+qdrant-client
+
+# Graph DB
+neo4j
+
+# Embedding & Reranking
+sentence-transformers
+
+# Document Processing
+markitdown
+openpyxl
+PyMuPDF
+Pillow
+pdfplumber
+
+# BM25 分词
+jieba
+
+# Web Search
+httpx
+
+# Evaluation
+numpy
+
+# Demo UI
+streamlit
+
+# Utilities
+python-multipart
